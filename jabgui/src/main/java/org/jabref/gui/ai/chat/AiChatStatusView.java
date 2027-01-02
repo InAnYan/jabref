@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 import org.jabref.gui.DialogService;
 import org.jabref.gui.preferences.GuiPreferences;
 import org.jabref.gui.util.ValueTableCellFactory;
+import org.jabref.logic.ai.AiService;
 import org.jabref.logic.ai.ingestion.tasks.generateembeddings.GenerateEmbeddingsTask;
 import org.jabref.logic.l10n.Localization;
 import org.jabref.model.ai.AiAgent;
@@ -42,6 +43,7 @@ public class AiChatStatusView extends VBox {
     @Inject private GuiPreferences preferences;
     @Inject private DialogService dialogService;
     @Inject private BibEntryTypesManager entryTypesManager;
+    @Inject private AiService aiService;
 
     private AiChatStatusViewModel viewModel;
 
@@ -55,9 +57,11 @@ public class AiChatStatusView extends VBox {
     private void initialize() {
         viewModel = new AiChatStatusViewModel(
                 preferences.getAiPreferences(),
+                preferences.getFilePreferences(),
                 preferences.getFieldPreferences(),
                 entryTypesManager,
-                dialogService
+                dialogService,
+                aiService.getIngestedDocumentsRepository()
         );
 
         setupEntriesTable();

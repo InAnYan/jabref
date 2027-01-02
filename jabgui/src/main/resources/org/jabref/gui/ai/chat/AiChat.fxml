@@ -126,7 +126,8 @@
                                 </tooltip>
                             </Button>
                             <ComboBox fx:id="agentComboBox"
-                                      maxWidth="180"/>
+                                      prefWidth="100"
+                                      maxWidth="100"/>
                         </HBox>
                     </left>
 

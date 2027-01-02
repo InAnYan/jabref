@@ -9,7 +9,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -18,7 +17,6 @@ import org.jabref.gui.util.BaseDialog;
 import org.jabref.gui.util.IconValidationDecorator;
 import org.jabref.gui.util.ViewModelListCellFactory;
 import org.jabref.logic.ai.models.AiModelService;
-import org.jabref.logic.l10n.Localization;
 import org.jabref.logic.util.TaskExecutor;
 import org.jabref.model.ai.tokenization.TokenEstimatorKind;
 
@@ -39,8 +37,7 @@ public class EditAiAgentDialog extends BaseDialog<Boolean> {
     @FXML private TextField ragMinScoreField;
     @FXML private Button testButton;
     @FXML private ProgressIndicator spinner;
-    @FXML private Label statusLabel;
-    @FXML private Label detailsLabel;
+    @FXML private TextArea detailsArea;
 
     private final EditAiAgentViewModel viewModel;
     private final ControlsFxVisualizer visualizer = new ControlsFxVisualizer();
@@ -118,36 +115,26 @@ public class EditAiAgentDialog extends BaseDialog<Boolean> {
         ragMinScoreField.textProperty().bindBidirectional(viewModel.ragMinScoreProperty());
 
         testButton.disableProperty().bind(viewModel.disableConnectionTestProperty());
+        EditLlmProviderDialog.bindTestConnectionButton(testButton, viewModel.connectionTestStateProperty());
 
         spinner.visibleProperty().bind(viewModel.connectionTestStateProperty().isEqualTo(ConnectionTestState.TESTING));
         spinner.managedProperty().bind(spinner.visibleProperty());
 
-        statusLabel.textProperty().bind(viewModel.connectionTestStateProperty().map(state -> switch (state) {
-            case IDLE ->
-                    "";
-            case TESTING ->
-                    Localization.lang("Testing connection...");
-            case SUCCESS ->
-                    Localization.lang("Connection succeeded");
-            case FAILED ->
-                    Localization.lang("Connection failed");
-        }));
-
-        detailsLabel.textProperty().bind(viewModel.connectionTestDetailsProperty());
-        detailsLabel.visibleProperty().bind(viewModel.connectionTestDetailsProperty().isNotEmpty());
-        detailsLabel.managedProperty().bind(detailsLabel.visibleProperty());
+        detailsArea.textProperty().bind(viewModel.connectionTestDetailsProperty());
+        detailsArea.visibleProperty().bind(viewModel.connectionTestDetailsProperty().isNotEmpty());
+        detailsArea.managedProperty().bind(detailsArea.visibleProperty());
 
         Platform.runLater(() -> {
             visualizer.setDecoration(new IconValidationDecorator());
-            visualizer.initVisualization(viewModel.nameValidation(), nameField, true);
-            visualizer.initVisualization(viewModel.providerValidation(), providerCombo, true);
-            visualizer.initVisualization(viewModel.chatModelValidation(), chatModelCombo, true);
-            visualizer.initVisualization(viewModel.temperatureTypeValidation(), temperatureField, true);
-            visualizer.initVisualization(viewModel.temperatureRangeValidation(), temperatureField, true);
-            visualizer.initVisualization(viewModel.contextWindowSizeValidation(), contextWindowSizeField, true);
-            visualizer.initVisualization(viewModel.ragMaxResultsCountValidation(), ragMaxResultsField, true);
-            visualizer.initVisualization(viewModel.ragMinScoreTypeValidation(), ragMinScoreField, true);
-            visualizer.initVisualization(viewModel.ragMinScoreRangeValidation(), ragMinScoreField, true);
+            visualizer.initVisualization(viewModel.nameValidation(), nameField);
+            visualizer.initVisualization(viewModel.providerValidation(), providerCombo);
+            visualizer.initVisualization(viewModel.chatModelValidation(), chatModelCombo);
+            visualizer.initVisualization(viewModel.temperatureTypeValidation(), temperatureField);
+            visualizer.initVisualization(viewModel.temperatureRangeValidation(), temperatureField);
+            visualizer.initVisualization(viewModel.contextWindowSizeValidation(), contextWindowSizeField);
+            visualizer.initVisualization(viewModel.ragMaxResultsCountValidation(), ragMaxResultsField);
+            visualizer.initVisualization(viewModel.ragMinScoreTypeValidation(), ragMinScoreField);
+            visualizer.initVisualization(viewModel.ragMinScoreRangeValidation(), ragMinScoreField);
             nameField.requestFocus();
         });
     }

@@ -2,6 +2,7 @@ package org.jabref.gui.ai.chat;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.HashMap;
@@ -25,9 +26,12 @@ import org.jabref.gui.DialogService;
 import org.jabref.gui.util.BindingsHelper;
 import org.jabref.gui.util.FileDialogConfiguration;
 import org.jabref.gui.util.UiTaskExecutor;
+import org.jabref.logic.FilePreferences;
 import org.jabref.logic.ai.chatting.exporters.AiChatJsonExporter;
 import org.jabref.logic.ai.chatting.exporters.AiChatMarkdownExporter;
+import org.jabref.logic.ai.ingestion.repositories.IngestedDocumentsRepository;
 import org.jabref.logic.ai.ingestion.tasks.generateembeddings.GenerateEmbeddingsTask;
+import org.jabref.logic.ai.ingestion.util.FileHasher;
 import org.jabref.logic.ai.preferences.AiPreferences;
 import org.jabref.logic.ai.util.TrackedBackgroundTask;
 import org.jabref.logic.bibtex.FieldPreferences;
@@ -79,26 +83,54 @@ public class AiChatStatusViewModel extends AbstractViewModel {
     private final ListProperty<ChatMessage> chatHistory = new SimpleListProperty<>(FXCollections.observableArrayList());
 
     private final AiPreferences aiPreferences;
+    private final FilePreferences filePreferences;
     private final FieldPreferences fieldPreferences;
     private final BibEntryTypesManager entryTypesManager;
     private final DialogService dialogService;
+    private final IngestedDocumentsRepository ingestedDocumentsRepository;
 
     public AiChatStatusViewModel(
             AiPreferences aiPreferences,
+            FilePreferences filePreferences,
             FieldPreferences fieldPreferences,
             BibEntryTypesManager entryTypesManager,
-            DialogService dialogService
+            DialogService dialogService,
+            IngestedDocumentsRepository ingestedDocumentsRepository
     ) {
         this.aiPreferences = aiPreferences;
+        this.filePreferences = filePreferences;
         this.fieldPreferences = fieldPreferences;
         this.entryTypesManager = entryTypesManager;
         this.dialogService = dialogService;
+        this.ingestedDocumentsRepository = ingestedDocumentsRepository;
 
         setupListeners();
     }
 
     private void setupListeners() {
         BindingsHelper.listenToListContentChanges(generateEmbeddingsTasks, this::wireTask, this::unwireTask);
+        BindingsHelper.listenToListChange(entries, this::refreshAlreadyIngestedRows);
+    }
+
+    private void refreshAlreadyIngestedRows() {
+        UiTaskExecutor.runNowOrInJavaFXThread(() -> {
+            for (FullBibEntry identifier : entries) {
+                for (LinkedFile file : identifier.entry().getFiles()) {
+                    if (ingestionStatuses.stream().anyMatch(row -> row.getLinkedFile().equals(file))) {
+                        continue;
+                    }
+                    Optional<Path> path = file.findIn(identifier.databaseContext(), filePreferences);
+                    boolean ingested = path.flatMap(FileHasher::computeHash)
+                                           .map(ingestedDocumentsRepository::isDocumentIngested)
+                                           .orElse(false);
+                    if (ingested) {
+                        IngestionStatusRow row = new IngestionStatusRow(file);
+                        row.statusProperty().set(FileStatus.INGESTED);
+                        ingestionStatuses.add(row);
+                    }
+                }
+            }
+        });
     }
 
     private void wireTask(GenerateEmbeddingsTask task) {
@@ -121,9 +153,10 @@ public class AiChatStatusViewModel extends AbstractViewModel {
             task.statusProperty().removeListener(listener);
         }
 
-        UiTaskExecutor.runInJavaFXThread(() ->
-                ingestionStatuses.removeIf(row -> row.getLinkedFile().equals(task.getLinkedFile()))
-        );
+        UiTaskExecutor.runInJavaFXThread(() -> {
+            ingestionStatuses.removeIf(row -> row.getLinkedFile().equals(task.getLinkedFile()));
+            refreshAlreadyIngestedRows();
+        });
     }
 
     private IngestionStatusRow getOrCreateRow(LinkedFile file) {
