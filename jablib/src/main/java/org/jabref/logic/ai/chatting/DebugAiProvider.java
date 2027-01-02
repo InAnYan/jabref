@@ -73,7 +73,7 @@ public class DebugAiProvider implements ChatModel {
                                      .orElse("");
 
         String response = """
-                Hi! I am a dummy AI provider, I am made to test and debug the AI features.
+                Hi! I am a dummy LLM provider, I am made to test and debug the AI features.
 
                 I have this system message:
                 %s

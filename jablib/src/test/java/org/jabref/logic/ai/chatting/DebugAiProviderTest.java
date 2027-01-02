@@ -37,7 +37,7 @@ class DebugAiProviderTest {
         ChatResponse response = model.chat(messages);
 
         String expected = """
-                Hi! I am a dummy AI provider, I am made to test and debug the AI features.
+                Hi! I am a dummy LLM provider, I am made to test and debug the AI features.
 
                 I have this system message:
                 You are a helpful research assistant.
@@ -58,7 +58,7 @@ class DebugAiProviderTest {
 
         ChatResponse response = model.chat(messages);
 
-        String expected = "Hi! I am a dummy AI provider, I am made to test and debug the AI features.\n\n"
+        String expected = "Hi! I am a dummy LLM provider, I am made to test and debug the AI features.\n\n"
                 + "I have this system message:\n\n\n"
                 + "And I received this user message:\n"
                 + "Generate 3 follow-up questions.";
@@ -78,7 +78,7 @@ class DebugAiProviderTest {
         ChatResponse response = model.chat(messages);
 
         String expected = """
-                Hi! I am a dummy AI provider, I am made to test and debug the AI features.
+                Hi! I am a dummy LLM provider, I am made to test and debug the AI features.
 
                 I have this system message:
                 System prompt
