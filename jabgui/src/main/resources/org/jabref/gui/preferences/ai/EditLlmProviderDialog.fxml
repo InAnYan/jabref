@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import org.jabref.gui.icon.JabRefIconView?>
-<DialogPane prefWidth="580.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<DialogPane prefWidth="580.0" prefHeight="300.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="org.jabref.gui.preferences.ai.EditLlmProviderDialog">
     <content>
         <GridPane hgap="12.0" vgap="10.0">
@@ -55,8 +55,8 @@
                 <ProgressIndicator fx:id="spinner" prefHeight="18.0" prefWidth="18.0"/>
             </HBox>
 
-            <TextArea fx:id="detailsArea" editable="false" prefRowCount="2" wrapText="true"
-                      GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+            <TextArea fx:id="detailsArea" editable="false" maxWidth="Infinity" prefRowCount="3" wrapText="true"
+                      GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.rowIndex="5"/>
         </GridPane>
     </content>
     <ButtonType fx:constant="OK"/>

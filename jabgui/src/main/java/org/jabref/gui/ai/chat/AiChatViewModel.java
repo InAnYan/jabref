@@ -106,6 +106,9 @@ public class AiChatViewModel extends AbstractViewModel {
     private final TreeMap<List<FullBibEntry>, List<String>> followUpQuestionsCache =
             new TreeMap<>(Comparators.lexicographical(Comparator.comparing(id -> id.entry().getId())));
 
+    private final TreeMap<List<FullBibEntry>, String> selectedAgentCache =
+            new TreeMap<>(Comparators.lexicographical(Comparator.comparing(id -> id.entry().getId())));
+
     private final AiPreferences aiPreferences;
     private final FilePreferences filePreferences;
     private final DialogService dialogService;
@@ -121,6 +124,7 @@ public class AiChatViewModel extends AbstractViewModel {
     private final StringProperty userMessageTemplate = new SimpleStringProperty();
 
     private List<FullBibEntry> currentEntriesSnapshot = new ArrayList<>();
+    private boolean restoringAgentForEntries;
 
     public AiChatViewModel(
             AiPreferences aiPreferences,
@@ -212,7 +216,7 @@ public class AiChatViewModel extends AbstractViewModel {
     private void setupListeners() {
         BindingsHelper.listenToListChange(
                 entries,
-                this::changeEmbeddingTasks
+                this::onEntriesChanged
         );
 
         aiPreferences.aiEnabledProperty().addListener((_, _, enabled) -> {
@@ -240,7 +244,12 @@ public class AiChatViewModel extends AbstractViewModel {
             }
         });
 
-        selectedAgent.addListener((_, _, _) -> changeEmbeddingTasks());
+        selectedAgent.addListener((_, _, newAgent) -> {
+            if (!restoringAgentForEntries && newAgent != null && !entries.isEmpty()) {
+                selectedAgentCache.put(new ArrayList<>(entries), newAgent.id());
+            }
+            changeEmbeddingTasks();
+        });
 
         EasyBind.subscribe(
                 systemMessageTemplate,
@@ -250,6 +259,23 @@ public class AiChatViewModel extends AbstractViewModel {
 
     public void openAiPreferences() {
         dialogService.showCustomDialogAndWait(new PreferencesDialogView(AiTab.class));
+    }
+
+    private void onEntriesChanged() {
+        restoringAgentForEntries = true;
+        try {
+            if (!entries.isEmpty()) {
+                String rememberedAgentId = selectedAgentCache.get(new ArrayList<>(entries));
+                AiAgent restoredAgent = rememberedAgentId != null
+                                        ? aiService.getAgentById(rememberedAgentId)
+                                                   .orElseGet(() -> aiService.getDefaultAgent().orElse(null))
+                                        : aiService.getDefaultAgent().orElse(null);
+                selectedAgent.set(restoredAgent);
+            }
+        } finally {
+            restoringAgentForEntries = false;
+        }
+        changeEmbeddingTasks();
     }
 
     private void changeEmbeddingTasks() {

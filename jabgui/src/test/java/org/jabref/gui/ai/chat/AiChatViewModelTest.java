@@ -278,4 +278,55 @@ class AiChatViewModelTest extends JavaFxTest {
 
         assertNotSame(initialEngine, viewModel.responseEngineProperty().get());
     }
+
+    @Test
+    void switchingEntriesPreservesSelectedAgentPerEntry() {
+        AiPreferences aiPreferences = spy(AiPreferences.getDefault());
+        doReturn(new SimpleBooleanProperty(true)).when(aiPreferences).aiEnabledProperty();
+        aiPreferences.setProviders(List.of(new LlmProvider("prov-1", "Debug", LlmProviderType.DEBUG, "")));
+
+        EmbeddingModelCache embeddingModelCache = mock(EmbeddingModelCache.class);
+        when(embeddingModelCache.getOrCreate(aiPreferences.getEmbeddingModel())).thenReturn(mock(AsyncEmbeddingModel.class));
+
+        AiAgent agent1 = new AiAgent("agent-1", "Agent 1", "prov-1", "debug", "prompt-1", 0.7, 4096, 5, 0.3);
+        AiAgent agent2 = new AiAgent("agent-2", "Agent 2", "prov-1", "debug", "prompt-2", 0.5, 4096, 5, 0.3);
+        ObservableList<AiAgent> agentsList = FXCollections.observableArrayList(agent1, agent2);
+
+        AiService aiService = mock(AiService.class);
+        when(aiService.getIngestionTaskAggregator()).thenReturn(mock(IngestionTaskAggregator.class));
+        when(aiService.getIngestedDocumentsRepository()).thenReturn(mock(IngestedDocumentsRepository.class));
+        when(aiService.getEmbeddingsStore()).thenReturn(mock(EmbeddingStore.class));
+        when(aiService.getEmbeddingModelCache()).thenReturn(embeddingModelCache);
+        when(aiService.getDefaultAgent()).thenReturn(Optional.of(agent1));
+        when(aiService.defaultAgentProperty()).thenReturn(new SimpleObjectProperty<>(agent1));
+        when(aiService.getAgents()).thenReturn(agentsList);
+        when(aiService.getAgentById(anyString())).thenAnswer(invocation -> {
+            String id = invocation.getArgument(0);
+            return agentsList.stream().filter(agent -> agent.id().equals(id)).findFirst();
+        });
+
+        AiChatViewModel viewModel = new AiChatViewModel(
+                aiPreferences,
+                mock(FilePreferences.class),
+                mock(DialogService.class),
+                aiService,
+                mock(TaskExecutor.class)
+        );
+
+        BibDatabaseContext context = new BibDatabaseContext();
+        FullBibEntry entry1 = new FullBibEntry(context, new BibEntry().withCitationKey("Entry1"));
+        FullBibEntry entry2 = new FullBibEntry(context, new BibEntry().withCitationKey("Entry2"));
+
+        viewModel.entriesProperty().setAll(entry1);
+        viewModel.selectedAgentProperty().set(agent1);
+
+        viewModel.entriesProperty().setAll(entry2);
+        viewModel.selectedAgentProperty().set(agent2);
+
+        viewModel.entriesProperty().setAll(entry1);
+        assertEquals(agent1, viewModel.selectedAgentProperty().get());
+
+        viewModel.entriesProperty().setAll(entry2);
+        assertEquals(agent2, viewModel.selectedAgentProperty().get());
+    }
 }

@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import org.jabref.gui.icon.JabRefIconView?>
-<DialogPane prefWidth="600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<DialogPane prefWidth="600.0" prefHeight="620.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="org.jabref.gui.preferences.ai.EditAiAgentDialog">
     <content>
         <GridPane hgap="12.0" vgap="10.0">
@@ -68,8 +68,8 @@
                 <ProgressIndicator fx:id="spinner" prefHeight="18.0" prefWidth="18.0"/>
             </HBox>
 
-            <TextArea fx:id="detailsArea" editable="false" prefRowCount="2" wrapText="true"
-                      GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+            <TextArea fx:id="detailsArea" editable="false" maxWidth="Infinity" prefRowCount="3" wrapText="true"
+                      GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.rowIndex="8"/>
 
             <HBox alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="9">
                 <Label text="%System prompt"/>

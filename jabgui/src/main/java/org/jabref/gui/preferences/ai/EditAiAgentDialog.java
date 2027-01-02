@@ -123,6 +123,7 @@ public class EditAiAgentDialog extends BaseDialog<Boolean> {
         detailsArea.textProperty().bind(viewModel.connectionTestDetailsProperty());
         detailsArea.visibleProperty().bind(viewModel.connectionTestDetailsProperty().isNotEmpty());
         detailsArea.managedProperty().bind(detailsArea.visibleProperty());
+        detailsArea.visibleProperty().addListener((_, _, _) -> EditLlmProviderDialog.resizeToScene(this));
 
         Platform.runLater(() -> {
             visualizer.setDecoration(new IconValidationDecorator());

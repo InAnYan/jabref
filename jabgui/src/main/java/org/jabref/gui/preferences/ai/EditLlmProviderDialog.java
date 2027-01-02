@@ -1,9 +1,12 @@
 package org.jabref.gui.preferences.ai;
 
+import java.util.Optional;
+
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -13,6 +16,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.stage.Window;
 
 import org.jabref.gui.icon.IconTheme;
 import org.jabref.gui.preferences.forms.PasswordFieldEditor;
@@ -109,6 +113,7 @@ public class EditLlmProviderDialog extends BaseDialog<Boolean> {
         detailsArea.textProperty().bind(viewModel.connectionTestDetailsProperty());
         detailsArea.visibleProperty().bind(viewModel.connectionTestDetailsProperty().isNotEmpty());
         detailsArea.managedProperty().bind(detailsArea.visibleProperty());
+        detailsArea.visibleProperty().addListener((_, _, _) -> resizeToScene(this));
 
         Platform.runLater(() -> {
             visualizer.setDecoration(new IconValidationDecorator());
@@ -151,6 +156,12 @@ public class EditLlmProviderDialog extends BaseDialog<Boolean> {
                 }
             }
         });
+    }
+
+    static void resizeToScene(BaseDialog<?> dialog) {
+        Platform.runLater(() -> Optional.ofNullable(dialog.getDialogPane().getScene())
+                                        .map(Scene::getWindow)
+                                        .ifPresent(Window::sizeToScene));
     }
 
     @FXML
