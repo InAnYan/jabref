@@ -76,6 +76,7 @@ public class GenerateSummaryAiDatabaseListener implements AiDatabaseListener {
                 if (!aiPreferences.getAiEnabled() || !aiPreferences.getAutoGenerateSummaries()) {
                     return;
                 }
+
                 ChatModel currentChatModel = chatModel.get();
                 if (currentChatModel == null) {
                     return;
@@ -97,6 +98,7 @@ public class GenerateSummaryAiDatabaseListener implements AiDatabaseListener {
             if (!aiPreferences.getAiEnabled() || !aiPreferences.getAutoGenerateSummaries() || event.getField() != StandardField.FILE) {
                 return;
             }
+
             ChatModel currentChatModel = chatModel.get();
             if (currentChatModel == null) {
                 return;
